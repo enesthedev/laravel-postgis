@@ -9,13 +9,14 @@ use MStaack\LaravelPostgis\Geometries\MultiPoint;
 use MStaack\LaravelPostgis\Geometries\MultiPolygon;
 use MStaack\LaravelPostgis\Geometries\Point;
 use MStaack\LaravelPostgis\Geometries\Polygon;
-use MStaack\LaravelPostgis\Tests\BaseTestCase;
+use MStaack\LaravelPostgis\Tests\TestCase;
 
-class UnderLocaleTest extends BaseTestCase
+class UnderLocaleTest extends TestCase
 {
-
     public static function setUpBeforeClass(): void
     {
+        parent::setUpBeforeClass();
+
         setlocale(LC_NUMERIC, 'fr_FR.utf-8');
     }
 
@@ -24,34 +25,36 @@ class UnderLocaleTest extends BaseTestCase
         setlocale(LC_NUMERIC, null);
     }
 
-    public function setUp(): void
+    protected function setUp(): void
     {
+        parent::setUp();
+
         if (localeconv()['decimal_point'] === '.') {
             $this->markTestSkipped('The locale is not available for testing float output formatting');
         }
     }
 
-    public function testPointToWKT()
+    public function test_point_to_wkt()
     {
         $point = new Point(1.5, 2.5);
         $this->assertEquals('POINT(2.5 1.5)', $point->toWKT());
     }
 
-    public function testMultiPointToWKT()
+    public function test_multi_point_to_wkt()
     {
         $multipoint = new MultiPoint([new Point(1.5, 1.5), new Point(1.5, 2.5), new Point(2.5, 2.5)]);
 
         $this->assertEquals('MULTIPOINT((1.5 1.5),(2.5 1.5),(2.5 2.5))', $multipoint->toWKT());
     }
 
-    public function testLineStringToWKT()
+    public function test_line_string_to_wkt()
     {
         $linestring = new LineString([new Point(1.5, 1.5), new Point(2.5, 2.5), new Point(3.5, 3.5)]);
 
         $this->assertEquals('LINESTRING(1.5 1.5,2.5 2.5,3.5 3.5)', $linestring->toWKT());
     }
 
-    public function testMultiLineStringToWKT()
+    public function test_multi_line_string_to_wkt()
     {
         $collection = new LineString(
             [
@@ -59,7 +62,7 @@ class UnderLocaleTest extends BaseTestCase
                 new Point(1.5, 2.5),
                 new Point(2.5, 2.5),
                 new Point(2.5, 1.5),
-                new Point(1.5, 1.5)
+                new Point(1.5, 1.5),
             ]
         );
 
@@ -68,7 +71,7 @@ class UnderLocaleTest extends BaseTestCase
         $this->assertSame('MULTILINESTRING((1.5 1.5,2.5 1.5,2.5 2.5,1.5 2.5,1.5 1.5))', $multilinestring->toWKT());
     }
 
-    public function testPolygonToWKT()
+    public function test_polygon_to_wkt()
     {
         $collection = new LineString(
             [
@@ -76,7 +79,7 @@ class UnderLocaleTest extends BaseTestCase
                 new Point(1.5, 2.5),
                 new Point(2.5, 2.5),
                 new Point(2.5, 1.5),
-                new Point(1.5, 1.5)
+                new Point(1.5, 1.5),
             ]
         );
 
@@ -85,7 +88,7 @@ class UnderLocaleTest extends BaseTestCase
         $this->assertEquals('POLYGON((1.5 1.5,2.5 1.5,2.5 2.5,1.5 2.5,1.5 1.5))', $polygon->toWKT());
     }
 
-    public function testMultiPolygonToWKT()
+    public function test_multi_polygon_to_wkt()
     {
         $collection1 = new LineString(
             [
@@ -93,7 +96,7 @@ class UnderLocaleTest extends BaseTestCase
                 new Point(1.5, 2.5),
                 new Point(2.5, 2.5),
                 new Point(2.5, 1.5),
-                new Point(1.5, 1.5)
+                new Point(1.5, 1.5),
             ]
         );
 
@@ -103,7 +106,7 @@ class UnderLocaleTest extends BaseTestCase
                 new Point(10.5, 20.5),
                 new Point(20.5, 20.5),
                 new Point(20.5, 10.5),
-                new Point(10.5, 10.5)
+                new Point(10.5, 10.5),
             ]
         );
 
@@ -115,7 +118,7 @@ class UnderLocaleTest extends BaseTestCase
                 new Point(100.5, 200.5),
                 new Point(200.5, 200.5),
                 new Point(200.5, 100.5),
-                new Point(100.5, 100.5)
+                new Point(100.5, 100.5),
             ]
         );
 
@@ -129,7 +132,7 @@ class UnderLocaleTest extends BaseTestCase
         );
     }
 
-    public function testGeometryCollectionToWKT()
+    public function test_geometry_collection_to_wkt()
     {
         $collection = new LineString(
             [
@@ -137,7 +140,7 @@ class UnderLocaleTest extends BaseTestCase
                 new Point(1.5, 2.5),
                 new Point(2.5, 2.5),
                 new Point(2.5, 1.5),
-                new Point(1.5, 1.5)
+                new Point(1.5, 1.5),
             ]
         );
 
@@ -150,5 +153,4 @@ class UnderLocaleTest extends BaseTestCase
             $geo_collection->toWKT()
         );
     }
-
 }

@@ -1,19 +1,28 @@
-<?php namespace MStaack\LaravelPostgis\Schema;
+<?php
+
+namespace MStaack\LaravelPostgis\Schema;
 
 use Closure;
+use Enes\LaravelPostgres\Schema\Builder as PostgresBuilder;
+use Illuminate\Container\Container;
+use Illuminate\Database\Schema\Blueprint as BaseBlueprint;
+use MStaack\LaravelPostgis\Schema\Grammars\PostgisGrammar;
 
-class Builder extends \Enes\LaravelPostgres\Schema\Builder
+/**
+ * @property PostgisGrammar $grammar
+ */
+class Builder extends PostgresBuilder
 {
     /**
-     * Create a new command set with a Closure.
-     *
-     * @param string $table
-     * @param Closure $callback
-     * @return Blueprint
+     * @param  string  $table
+     * @return BaseBlueprint
      */
-    public function createBlueprint($table, Closure $callback = null)
+    protected function createBlueprint($table, ?Closure $callback = null)
     {
-        return new Blueprint($table, $callback);
+        // A blueprint resolver or container binding set by the app keeps precedence.
+        return isset($this->resolver) || Container::getInstance()->bound(BaseBlueprint::class)
+            ? parent::createBlueprint($table, $callback)
+            : new Blueprint($this->connection, $table, $callback);
     }
 
     /**

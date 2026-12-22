@@ -10,11 +10,11 @@ use MStaack\LaravelPostgis\Geometries\MultiPoint;
 use MStaack\LaravelPostgis\Geometries\MultiPolygon;
 use MStaack\LaravelPostgis\Geometries\Point;
 use MStaack\LaravelPostgis\Geometries\Polygon;
-use MStaack\LaravelPostgis\Tests\BaseTestCase;
+use MStaack\LaravelPostgis\Tests\TestCase;
 
-class GeometryTest extends BaseTestCase
+class GeometryTest extends TestCase
 {
-    public function testGetWKTArgument()
+    public function test_get_wkt_argument()
     {
         $this->assertEquals(
             '1 1',
@@ -46,7 +46,7 @@ class GeometryTest extends BaseTestCase
         );
     }
 
-    public function testGetWKTArgument3d()
+    public function test_get_wkt_argument3d()
     {
         $this->assertEquals(
             '1 1 1',
@@ -78,7 +78,7 @@ class GeometryTest extends BaseTestCase
         );
     }
 
-    public function testGetWKTClass()
+    public function test_get_wkt_class()
     {
         $this->assertEquals(
             Point::class,
@@ -110,7 +110,7 @@ class GeometryTest extends BaseTestCase
         );
     }
 
-    public function testGetWKTClass3d()
+    public function test_get_wkt_class3d()
     {
         $this->assertEquals(
             Point::class,
@@ -142,7 +142,7 @@ class GeometryTest extends BaseTestCase
         );
     }
 
-    public function testGetWKBClass()
+    public function test_get_wkb_class()
     {
         $this->assertInstanceOf(
             Point::class,

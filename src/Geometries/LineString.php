@@ -6,14 +6,20 @@ class LineString extends PointCollection implements GeometryInterface
 {
     public function is3d()
     {
-        if (count($this->points) === 0) return false;
+        if (count($this->points) === 0) {
+            return false;
+        }
+
         return $this->points[0]->is3d();
     }
 
     public function toWKT()
     {
         $wktType = 'LINESTRING';
-        if ($this->is3d()) $wktType .= ' Z';
+        if ($this->is3d()) {
+            $wktType .= ' Z';
+        }
+
         return sprintf('%s(%s)', $wktType, $this->toPairList());
     }
 
@@ -41,8 +47,6 @@ class LineString extends PointCollection implements GeometryInterface
 
     /**
      * Convert to GeoJson LineString that is jsonable to GeoJSON
-     *
-     * @return \GeoJson\Geometry\LineString
      */
     public function jsonSerialize(): \GeoJson\Geometry\LineString
     {

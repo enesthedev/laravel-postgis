@@ -1,254 +1,185 @@
-Laravel Postgis
-======================================================
+<h1 align="center">Laravel Postgis</h1>
 
-If you want to looking for Laravel 11 you can use https://github.com/clickbar/laravel-magellan also you can use this package with Laravel 10 and below.
+<p align="center">
+  PostGIS columns in Laravel migrations, geometry objects on Eloquent models.
+</p>
+
+<p align="center">
+  <a href="#requirements">Requirements</a> ·
+  <a href="#installation">Installation</a> ·
+  <a href="#usage">Usage</a> ·
+  <a href="#known-limitations">Known limitations</a> ·
+  <a href="#upgrading">Upgrading</a> ·
+  <a href="#development">Development</a> ·
+  <a href="#credits">Credits</a>
+</p>
+
+Laravel Postgis extends Laravel's `pgsql` driver with [PostGIS](https://postgis.net) support. It continues `mstaack/laravel-postgis`, whose last release supports Laravel 10, and builds on [Laravel Postgres](https://github.com/enesthedev/laravel-postgres), so that package's column types and indexes are available too.
 
 ## Features
 
- * Work with geometry classes instead of arrays.
-```php
-$model->myPoint = new Point(1,2);  //lat, long
-```
+- **Spatial columns** in migrations: `point`, `polygon`, `linestring` and more, as geography or geometry with any SRID.
+- **Geometry objects** on models: assign a `Point`, read a `Point` back.
+- **GeoJSON** output when a model or geometry is serialized.
+- **Migration helpers** to enable and disable the PostGIS extension.
 
-* Adds helpers in migrations.
-```php
-$table->polygon('myColumn');
-```
+## Requirements
 
-## Warning
-This Package has been moved to a new owner and aims for Laravel 6/7/8/9  and PHP 7 support only soon!
-
-Replace all your references to the new namespace:
-```
-MStaack\LaravelPostgis
-```
-
-Thanks to :
-- https://github.com/njbarrett
-- https://github.com/phaza
-- https://github.com/mirzap
-
-Fluent in Laravel Packages and Postgres/Postgis? Consider contributing! We are looking for anyone that wants to help out!
+| Dependency | Version |
+|---|---|
+| PHP | 8.3 or newer |
+| Laravel | 12 or 13 |
+| PostgreSQL | with the PostGIS extension available |
 
 ## Installation
-- Use 3.* for Laravel 5
 
-```bash
-composer require "enesthedev/laravel-postgis:3.*"
-```
-
-- Use 5.* for Laravel 6/7/8/9
 ```bash
 composer require enesthedev/laravel-postgis
 ```
 
-For laravel >=5.5 that's all. This package supports Laravel new [Package Discovery](https://laravel.com/docs/5.5/packages#package-discovery).
+The service provider is discovered automatically and applies to every connection that uses the `pgsql` driver. It cannot be combined with another package that replaces the `pgsql` connection, other than Laravel Postgres.
 
-If you are using Laravel < 5.5, you also need to add the DatabaseServiceProvider to your `config/app.php` file.
-```php
-'MStaack\LaravelPostgis\DatabaseServiceProvider',
-```
-## Usage
+Publish and run the migration that enables PostGIS:
 
-To start, ensure you have PostGIS enabled in your database - you can do this in a Laravel migration or manually via SQL.
-
-### Enable PostGIS via a Laravel migration
-
-You need to publish the migration to easily enable PostGIS:
-
-```sh
+```bash
 php artisan vendor:publish --provider="MStaack\LaravelPostgis\DatabaseServiceProvider" --tag="migrations"
-```
-
-And then you run the migrations:
-
-```sh
 php artisan migrate
 ```
 
-These methods are safe to use and will only enable / disable the PostGIS extension if relevant - they won't cause an error if PostGIS is / isn't already enabled.
+The database user needs permission to create extensions. Otherwise, have an administrator run `CREATE EXTENSION postgis;`.
 
-If you prefer, you can use the `enablePostgis()` method which will throw an error if PostGIS is already enabled, and the `disablePostgis()` method twhich will throw an error if PostGIS isn't enabled.
-
-### Enable PostGIS manually
-
-Use an SQL client to connect to your database and run the following command:
-
-    CREATE EXTENSION postgis;
-
-To verify that PostGIS is enabled you can run:
-
-    SELECT postgis_full_version();
+## Usage
 
 ### Migrations
 
-Now create a model with a migration by running
-
-    php artisan make:model Location
-
-If you don't want a model and just a migration run
-
-    php artisan make:migration create_locations_table
-
-Open the created migrations with your editor.
-
-```PHP
-use Illuminate\Database\Migrations\Migration;
+```php
+use Illuminate\Support\Facades\Schema;
 use MStaack\LaravelPostgis\Schema\Blueprint;
 
-class CreateLocationsTable extends Migration {
-
-    /**
-     * Run the migrations.
-     *
-     * @return void
-     */
-    public function up()
-    {
-        Schema::create('locations', function(Blueprint $table)
-        {
-            $table->increments('id');
-            $table->string('name');
-            $table->string('address')->unique();
-            $table->point('location'); // GEOGRAPHY POINT column with SRID of 4326 (these are the default values).
-            $table->point('location2', 'GEOGRAPHY', 4326); // GEOGRAPHY POINT column with SRID of 4326 with optional parameters.
-            $table->point('location3', 'GEOMETRY', 27700); // GEOMETRY column with SRID of 27700.
-            $table->polygon('polygon'); // GEOGRAPHY POLYGON column with SRID of 4326.
-            $table->polygon('polygon2', 'GEOMETRY', 27700); // GEOMETRY POLYGON column with SRID of 27700.
-            $table->timestamps();
-        });
-    }
-
-    /**
-     * Reverse the migrations.
-     *
-     * @return void
-     */
-    public function down()
-    {
-        Schema::drop('locations');
-    }
-
-}
+Schema::create('locations', function (Blueprint $table) {
+    $table->id();
+    $table->string('name');
+    $table->point('position')->gist();               // geography(point, 4326)
+    $table->polygon('area', 'GEOMETRY', 27700);      // geometry(polygon, 27700)
+    $table->geometrycollection('shapes')->nullable();
+});
 ```
 
-Available blueprint geometries:
+| Blueprint method | Column |
+|---|---|
+| `point`, `pointz` | Point, with or without altitude |
+| `multipoint` | MultiPoint |
+| `linestring`, `linestringz` | LineString |
+| `multilinestring` | MultiLineString |
+| `polygon` | Polygon |
+| `multipolygon`, `multipolygonz` | MultiPolygon |
+| `geometrycollection($column, $srid = 4326)` | GeometryCollection, always a geometry column |
 
- * point
- * multipoint
- * linestring
- * multilinestring
- * polygon
- * multipolygon
- * geometrycollection
+All except `geometrycollection` take `($column, $geomtype = 'GEOGRAPHY', $srid = 4326)`. Laravel's own `geometry($column, $subtype, $srid)` and `geography($column, $subtype, $srid)` work as well.
 
-other methods:
-
- * enablePostgis
- * disablePostgis
+`Schema` also has `enablePostgis()`, `enablePostgisIfNotExists()`, `disablePostgis()` and `disablePostgisIfExists()`.
 
 ### Models
 
-All models which are to be PostGis enabled **must** use the *PostgisTrait*.
+Add `PostgisTrait` and list the spatial columns in `$postgisFields`:
 
-You must also define an array called `$postgisFields` which defines
-what attributes/columns on your model are to be considered geometry objects. By default, all attributes are of type `geography`. If you want to use `geometry` with a custom SRID, you have to define an array called `$postgisTypes`. The keys of this assoc array must match the entries in `$postgisFields` (all missing keys default to `geography`), the values are assoc arrays, too. They must have two keys: `geomtype` which is either `geography` or `geometry` and `srid` which is the desired SRID. **Note**: Custom SRID is only supported for `geometry`, not `geography`.
-
-```PHP
+```php
 use Illuminate\Database\Eloquent\Model;
 use MStaack\LaravelPostgis\Eloquent\PostgisTrait;
-use MStaack\LaravelPostgis\Geometries\Point;
 
 class Location extends Model
 {
     use PostgisTrait;
 
-    protected $fillable = [
-        'name',
-        'address'
-    ];
+    protected $postgisFields = ['position', 'area', 'shapes'];
 
-    protected $postgisFields = [
-        'location',
-        'location2',
-        'location3',
-        'polygon',
-        'polygon2'
-    ];
-
+    // Only for columns that are not geography with SRID 4326.
     protected $postgisTypes = [
-        'location' => [
-            'geomtype' => 'geography',
-            'srid' => 4326
-        ],
-        'location2' => [
-            'geomtype' => 'geography',
-            'srid' => 4326
-        ],
-        'location3' => [
-            'geomtype' => 'geometry',
-            'srid' => 27700
-        ],
-        'polygon' => [
-            'geomtype' => 'geography',
-            'srid' => 4326
-        ],
-        'polygon2' => [
-            'geomtype' => 'geometry',
-            'srid' => 27700
-        ]
-    ]
+        'area' => ['geomtype' => 'geometry', 'srid' => 27700],
+    ];
 }
-
-$linestring = new LineString(
-    [
-        new Point(0, 0),
-        new Point(0, 1),
-        new Point(1, 1),
-        new Point(1, 0),
-        new Point(0, 0)
-    ]
-);
-
-$location1 = new Location();
-$location1->name = 'Googleplex';
-$location1->address = '1600 Amphitheatre Pkwy Mountain View, CA 94043';
-$location1->location = new Point(37.422009, -122.084047);
-$location1->location2 = new Point(37.422009, -122.084047);
-$location1->location3 = new Point(37.422009, -122.084047);
-$location1->polygon = new Polygon([$linestring]);
-$location1->polygon2 = new Polygon([$linestring]);
-$location1->save();
-
-$location2 = Location::first();
-$location2->location instanceof Point // true
 ```
 
-Available geometry classes:
-
- * Point
- * MultiPoint
- * LineString
- * MultiLineString
- * Polygon
- * MultiPolygon
- * GeometryCollection
-
-## Publishing config
-A configuration file exists for overriding default values. To add to your project, run:
-
-```sh
-php artisan vendor:publish --provider="MStaack\LaravelPostgis\DatabaseServiceProvider" --tag="postgis"
-```
-### Coordinate precision
-The precision of stored/displayed coordinated can be customised in the config.
-
+A `GeometryCollection` defaults to geometry with SRID 4326, matching `geometrycollection()`.
 
 ```php
-# config/postgis.php
-return [
-    ...
-    'precision' => 6,
-];
+use MStaack\LaravelPostgis\Geometries\LineString;
+use MStaack\LaravelPostgis\Geometries\Point;
+use MStaack\LaravelPostgis\Geometries\Polygon;
+
+$location = new Location;
+$location->name = 'Googleplex';
+$location->position = new Point(37.422009, -122.084047);   // latitude, longitude
+$location->area = new Polygon([new LineString([
+    new Point(0, 0), new Point(0, 1), new Point(1, 1), new Point(0, 0),
+])]);
+$location->save();
+
+Location::first()->position->getLat();     // 37.422009
+Location::first()->toJson();               // "position": {"type": "Point", "coordinates": [-122.084047, 37.422009]}
 ```
-See http://wiki.gis.com/wiki/index.php/Decimal_degrees#Accuracy for more information
+
+`Point` takes latitude (y) first, then longitude (x) and an optional altitude. The other classes are `MultiPoint`, `MultiLineString`, `MultiPolygon` and `GeometryCollection`. Each has `toWKT()` and `fromWKT()`.
+
+Query `update()` and `upsert()` accept geometry objects too.
+
+### Configuration
+
+```bash
+php artisan vendor:publish --provider="MStaack\LaravelPostgis\DatabaseServiceProvider" --tag="postgis"
+```
+
+| Key | Default | Meaning |
+|---|---|---|
+| `schema` | `public` | Schema the PostGIS extension is installed in |
+| `precision` | `6` | Decimals written for each coordinate |
+
+## Known limitations
+
+- Changing a geometry in place (`$location->position->setLat(50)`) is not detected as a change. Assign a new object.
+- `Model::insert()` and `where()` bindings do not convert geometry objects. Pass `$geometry->toWKT()`, for example to `whereRaw('ST_DWithin(position, ST_GeogFromText(?), ?)', [...])`.
+- Empty geometries, such as `POLYGON EMPTY`, cannot be read into objects.
+- M values are dropped, and nested collections cannot be parsed from WKT.
+
+## Upgrading
+
+### From `mstaack/laravel-postgis`
+
+Version 4 of this package follows `mstaack/laravel-postgis` 6. The namespace is the same:
+
+```bash
+composer remove mstaack/laravel-postgis --no-update
+composer require enesthedev/laravel-postgis:^4.0 -W
+```
+
+Then apply the changes below.
+
+### To 4.0
+
+- PHP 8.3 and Laravel 12 are the minimum. Versions 3.2 to 3.4 of this repository could not load; skip them.
+- `geometry()` and `geography()` now have Laravel's signature. Replace `geography('c', 'GEOGRAPHY', 4326)` with `geography('c')`.
+- `geometrycollection()` takes only a column and an SRID.
+- `point()` and `polygon()` create PostGIS columns. For PostgreSQL's native types, use `$table->addColumn('point', 'c')`.
+- Remove `DatabaseServiceProvider` from your providers if you listed it by hand. Discovery handles it.
+
+See the [changelog](CHANGELOG.md) for the full list.
+
+## Development
+
+The tests need a PostgreSQL server with PostGIS and an empty `laravel_postgis_test` database. **They drop every table in it.** Override the connection with `DB_HOST`, `DB_PORT`, `DB_USERNAME` and `DB_PASSWORD`.
+
+```bash
+composer install
+composer test
+composer analyse
+composer format
+```
+
+## Credits
+
+- [Enes Bayraktar](https://github.com/enesthedev)
+- [Peter Haza](https://github.com/phaza), [Nicholas Barrett](https://github.com/njbarrett), [Max Matteo Staack](https://github.com/mstaack) and [mirzap](https://github.com/mirzap), authors of the original package
+
+## License
+
+The MIT License (MIT). See [LICENSE](LICENSE).

@@ -13,7 +13,8 @@ class GeometryCollection extends Geometry implements Countable
     protected $geometries = [];
 
     /**
-     * @param GeometryInterface[] $geometries
+     * @param  GeometryInterface[]  $geometries
+     *
      * @throws InvalidArgumentException
      */
     public function __construct(array $geometries)
@@ -36,7 +37,7 @@ class GeometryCollection extends Geometry implements Countable
 
     public function toWKT()
     {
-        return sprintf('GEOMETRYCOLLECTION(%s)', (string)$this);
+        return sprintf('GEOMETRYCOLLECTION(%s)', (string) $this);
     }
 
     public function __toString()
@@ -61,7 +62,7 @@ class GeometryCollection extends Geometry implements Countable
                 function ($geometry_string) {
                     $klass = Geometry::getWKTClass($geometry_string);
 
-                    return call_user_func($klass . '::fromWKT', $geometry_string);
+                    return call_user_func($klass.'::fromWKT', $geometry_string);
 
                 },
                 $geometry_strings
@@ -76,8 +77,6 @@ class GeometryCollection extends Geometry implements Countable
 
     /**
      * Convert to GeoJson GeometryCollection that is jsonable to GeoJSON
-     *
-     * @return \GeoJson\Geometry\GeometryCollection
      */
     public function jsonSerialize(): \GeoJson\Geometry\GeometryCollection
     {

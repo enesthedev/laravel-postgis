@@ -2,46 +2,29 @@
 
 namespace MStaack\LaravelPostgis;
 
-use Enes\LaravelPostgres\LaravelPostgresServiceProvider as PostgresDatabaseServiceProvider;
-use Illuminate\Database\DatabaseManager;
-use MStaack\LaravelPostgis\Connectors\ConnectionFactory;
+use Enes\LaravelPostgres\LaravelPostgresServiceProvider;
+use Illuminate\Database\Connection;
+use Illuminate\Support\ServiceProvider;
 
-class DatabaseServiceProvider extends PostgresDatabaseServiceProvider
+class DatabaseServiceProvider extends ServiceProvider
 {
-    public function boot()
+    public function register(): void
     {
-        // Load the config
-        $config_path = __DIR__ . '/../config/postgis.php';
-        $this->publishes([$config_path => config_path('postgis.php')], 'postgis');
+        $this->mergeConfigFrom(__DIR__.'/../config/postgis.php', 'postgis');
 
-        if (!class_exists('EnablePostgis')) {
-            $this->publishes([
-                __DIR__ . '/../database/migrations/enable_postgis.php.stub' => database_path('migrations/'.date('Y_m_d_His', time()).'_enable_postgis.php'),
-            ], 'migrations');
-        }
+        // laravel-postgres sets a pgsql resolver too. Registering it first makes its own
+        // discovery a no-op, so the resolver below wins whatever the provider order.
+        $this->app->register(LaravelPostgresServiceProvider::class);
 
-        $this->mergeConfigFrom($config_path, 'postgis');
+        Connection::resolverFor('pgsql', fn ($connection, $database, $prefix, $config) => new PostgisConnection($connection, $database, $prefix, $config));
     }
 
-    /**
-     * Register the service provider.
-     *
-     * @return void
-     */
-    public function register()
+    public function boot(): void
     {
-        // The connection factory is used to create the actual connection instances on
-        // the database. We will inject the factory into the manager so that it may
-        // make the connections while they are actually needed and not of before.
-        $this->app->singleton('db.factory', function ($app) {
-            return new ConnectionFactory($app);
-        });
+        $this->publishes([__DIR__.'/../config/postgis.php' => config_path('postgis.php')], 'postgis');
 
-        // The database manager is used to resolve various connections, since multiple
-        // connections might be managed. It also implements the connection resolver
-        // interface which may be used by other components requiring connections.
-        $this->app->singleton('db', function ($app) {
-            return new DatabaseManager($app, $app['db.factory']);
-        });
+        $this->publishes([
+            __DIR__.'/../database/migrations/enable_postgis.php.stub' => database_path('migrations/'.date('Y_m_d_His').'_enable_postgis.php'),
+        ], 'migrations');
     }
 }

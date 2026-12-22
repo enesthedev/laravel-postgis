@@ -13,7 +13,7 @@ abstract class LineStringCollection extends Geometry implements Countable
     protected $linestrings = [];
 
     /**
-     * @param LineString[] $linestrings
+     * @param  LineString[]  $linestrings
      */
     public function __construct(array $linestrings)
     {
@@ -39,7 +39,10 @@ abstract class LineStringCollection extends Geometry implements Countable
 
     public function is3d()
     {
-        if (count($this->linestrings) === 0) return false;
+        if (count($this->linestrings) === 0) {
+            return false;
+        }
+
         return $this->linestrings[0]->is3d();
     }
 
@@ -50,14 +53,13 @@ abstract class LineStringCollection extends Geometry implements Countable
             return LineString::fromString($data);
         }, $str);
 
-
         return new static($linestrings);
     }
 
     public function __toString()
     {
         return implode(',', array_map(function (LineString $linestring) {
-            return sprintf('(%s)', (string)$linestring);
+            return sprintf('(%s)', (string) $linestring);
         }, $this->getLineStrings()));
     }
 

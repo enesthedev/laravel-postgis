@@ -1,7 +1,7 @@
-<?php namespace MStaack\LaravelPostgis\Exceptions;
+<?php
+
+namespace MStaack\LaravelPostgis\Exceptions;
 
 use RuntimeException;
 
-class UnsupportedGeomtypeException extends RuntimeException
-{
-}
+class UnsupportedGeomtypeException extends RuntimeException {}
