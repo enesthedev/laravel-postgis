@@ -2,7 +2,9 @@
 
 namespace MStaack\LaravelPostgis\Geometries;
 
-interface GeometryInterface
+use JsonSerializable;
+
+interface GeometryInterface extends JsonSerializable
 {
     public function toWKT();
 

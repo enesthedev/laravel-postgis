@@ -5,15 +5,18 @@ namespace MStaack\LaravelPostgis\Geometries;
 class Point extends Geometry
 {
     protected $lat;
+
     protected $lng;
+
     protected $alt;
+
     protected $precision;
 
     public function __construct($lat, $lng, $alt = null)
     {
-        $this->lat = (float)$lat;
-        $this->lng = (float)$lng;
-        $this->alt = isset($alt) ? (float)$alt : null;
+        $this->lat = (float) $lat;
+        $this->lng = (float) $lng;
+        $this->alt = isset($alt) ? (float) $alt : null;
         $this->setPrecision(
             function_exists('config') ? config('postgis.precision', 6) : 6
         );
@@ -22,7 +25,7 @@ class Point extends Geometry
     public function setPrecision($precision)
     {
         $precision = filter_var($precision, FILTER_VALIDATE_INT);
-        if (!is_int($precision)) {
+        if (! is_int($precision)) {
             throw new \UnexpectedValueException('Precision must be an integer');
         }
 
@@ -36,7 +39,7 @@ class Point extends Geometry
 
     public function setLat($lat)
     {
-        $this->lat = (float)$lat;
+        $this->lat = (float) $lat;
     }
 
     public function getLng()
@@ -46,7 +49,7 @@ class Point extends Geometry
 
     public function setLng($lng)
     {
-        $this->lng = (float)$lng;
+        $this->lng = (float) $lng;
     }
 
     public function getAlt()
@@ -56,7 +59,7 @@ class Point extends Geometry
 
     public function setAlt($alt)
     {
-        $this->alt = (float)$alt;
+        $this->alt = isset($alt) ? (float) $alt : null;
     }
 
     public function is3d()
@@ -66,10 +69,11 @@ class Point extends Geometry
 
     public function toPair()
     {
-        $pair = $this->stringifyFloat($this->getLng()) . ' ' . $this->stringifyFloat($this->getLat());
+        $pair = $this->stringifyFloat($this->getLng()).' '.$this->stringifyFloat($this->getLat());
         if ($this->is3d()) {
-            $pair .= ' ' . $this->stringifyFloat($this->getAlt());
+            $pair .= ' '.$this->stringifyFloat($this->getAlt());
         }
+
         return $pair;
     }
 
@@ -90,14 +94,17 @@ class Point extends Geometry
             $alt = $splits[2];
         }
 
-        return new static((float)$lat, (float)$lng, isset($alt) ? (float)$alt : null);
+        return new static((float) $lat, (float) $lng, isset($alt) ? (float) $alt : null);
     }
 
     public function toWKT()
     {
         $wktType = 'POINT';
-        if ($this->is3d()) $wktType .= ' Z';
-        return sprintf('%s(%s)', $wktType, (string)$this);
+        if ($this->is3d()) {
+            $wktType .= ' Z';
+        }
+
+        return sprintf('%s(%s)', $wktType, (string) $this);
     }
 
     public static function fromString($wktArgument)
@@ -112,13 +119,14 @@ class Point extends Geometry
 
     /**
      * Convert to GeoJson Point that is jsonable to GeoJSON
-     *
-     * @return \GeoJson\Geometry\Point
      */
     public function jsonSerialize(): \GeoJson\Geometry\Point
     {
         $position = [$this->getLng(), $this->getLat()];
-        if ($this->is3d()) $position[] = $this->getAlt();
+        if ($this->is3d()) {
+            $position[] = $this->getAlt();
+        }
+
         return new \GeoJson\Geometry\Point($position);
     }
 }

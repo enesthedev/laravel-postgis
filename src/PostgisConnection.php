@@ -2,28 +2,23 @@
 
 namespace MStaack\LaravelPostgis;
 
-use Enes\LaravelPostgres\Packages\Postgres\PostgresConnection;
+use Enes\LaravelPostgres\PostgresConnection;
+use MStaack\LaravelPostgis\Schema\Builder;
 use MStaack\LaravelPostgis\Schema\Grammars\PostgisGrammar;
 
 class PostgisConnection extends PostgresConnection
 {
-    /**
-     * Get the default schema grammar instance.
-     *
-     * @return \Illuminate\Database\Grammar
-     */
-    protected function getDefaultSchemaGrammar()
-    {
-        return $this->withTablePrefix(new PostgisGrammar());
-    }
-
-
-    public function getSchemaBuilder()
+    public function getSchemaBuilder(): Builder
     {
         if ($this->schemaGrammar === null) {
             $this->useDefaultSchemaGrammar();
         }
 
-        return new Schema\Builder($this);
+        return new Builder($this);
+    }
+
+    protected function getDefaultSchemaGrammar(): PostgisGrammar
+    {
+        return new PostgisGrammar($this);
     }
 }

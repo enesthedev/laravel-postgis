@@ -11,7 +11,7 @@ use IteratorAggregate;
 use JsonSerializable;
 use Traversable;
 
-abstract class PointCollection implements IteratorAggregate, Arrayable, ArrayAccess, Countable, JsonSerializable
+abstract class PointCollection implements Arrayable, ArrayAccess, Countable, IteratorAggregate, JsonSerializable
 {
     /**
      * @var Point[]
@@ -19,7 +19,7 @@ abstract class PointCollection implements IteratorAggregate, Arrayable, ArrayAcc
     protected $points;
 
     /**
-     * @param Point[] $points
+     * @param  Point[]  $points
      */
     public function __construct(array $points)
     {
@@ -68,7 +68,7 @@ abstract class PointCollection implements IteratorAggregate, Arrayable, ArrayAcc
             throw new InvalidArgumentException('$index is greater than the size of the array');
         }
 
-        array_splice($this->points, $offset, 0, [$point]);
+        array_splice($this->points, $index, 0, [$point]);
     }
 
     public function offsetExists($offset): bool
@@ -77,8 +77,7 @@ abstract class PointCollection implements IteratorAggregate, Arrayable, ArrayAcc
     }
 
     /**
-     * @param mixed $offset
-     * @return null|Point
+     * @param  mixed  $offset
      */
     public function offsetGet($offset): ?Point
     {
@@ -87,7 +86,7 @@ abstract class PointCollection implements IteratorAggregate, Arrayable, ArrayAcc
 
     public function offsetSet($offset, $value): void
     {
-        if (!($value instanceof Point)) {
+        if (! ($value instanceof Point)) {
             throw new InvalidArgumentException('$value must be an instance of Point');
         }
 

@@ -4,11 +4,11 @@ namespace MStaack\LaravelPostgis\Tests\Geometries;
 
 use MStaack\LaravelPostgis\Geometries\MultiPoint;
 use MStaack\LaravelPostgis\Geometries\Point;
-use MStaack\LaravelPostgis\Tests\BaseTestCase;
+use MStaack\LaravelPostgis\Tests\TestCase;
 
-class MultiPointTest extends BaseTestCase
+class MultiPointTest extends TestCase
 {
-    public function testFromWKT()
+    public function test_from_wkt()
     {
         $multipoint = MultiPoint::fromWKT('MULTIPOINT((1 1),(2 1),(2 2))');
         $this->assertInstanceOf(MultiPoint::class, $multipoint);
@@ -16,7 +16,7 @@ class MultiPointTest extends BaseTestCase
         $this->assertEquals(3, $multipoint->count());
     }
 
-    public function testFromWKTWithFloatingPoint()
+    public function test_from_wkt_with_floating_point()
     {
         $multipoint = MultiPoint::fromWKT('MULTIPOINT((1.0 1.0),(2.0 1.0),(2.0 2.0))');
         $this->assertInstanceOf(MultiPoint::class, $multipoint);
@@ -24,7 +24,7 @@ class MultiPointTest extends BaseTestCase
         $this->assertEquals(3, $multipoint->count());
     }
 
-    public function testFromWKTWithoutNestedParentesis()
+    public function test_from_wkt_without_nested_parentesis()
     {
         $multipoint = MultiPoint::fromWKT('MULTIPOINT(1 1, 2 1, 2 2)');
         $this->assertInstanceOf(MultiPoint::class, $multipoint);
@@ -32,7 +32,7 @@ class MultiPointTest extends BaseTestCase
         $this->assertEquals(3, $multipoint->count());
     }
 
-    public function testFromWKT3d()
+    public function test_from_wk_t3d()
     {
         $multipoint = MultiPoint::fromWKT('MULTIPOINT Z((1 1 1),(2 1 3),(2 2 2))');
         $this->assertInstanceOf(MultiPoint::class, $multipoint);
@@ -40,7 +40,7 @@ class MultiPointTest extends BaseTestCase
         $this->assertEquals(3, $multipoint->count());
     }
 
-    public function testFromWKT3dWithoutNestedParentesis()
+    public function test_from_wk_t3d_without_nested_parentesis()
     {
         $multipoint = MultiPoint::fromWKT('MULTIPOINT Z(1 1 1, 2 1 3, 2 2 2)');
         $this->assertInstanceOf(MultiPoint::class, $multipoint);
@@ -48,7 +48,7 @@ class MultiPointTest extends BaseTestCase
         $this->assertEquals(3, $multipoint->count());
     }
 
-    public function testToWKT()
+    public function test_to_wkt()
     {
         $collection = [new Point(1, 1), new Point(1, 2), new Point(2, 2)];
 
@@ -57,7 +57,7 @@ class MultiPointTest extends BaseTestCase
         $this->assertEquals('MULTIPOINT((1 1),(2 1),(2 2))', $multipoint->toWKT());
     }
 
-    public function testToWKT3d()
+    public function test_to_wk_t3d()
     {
         $collection = [new Point(1, 1, 1), new Point(1, 2, 3), new Point(2, 2, 2)];
 
@@ -66,7 +66,7 @@ class MultiPointTest extends BaseTestCase
         $this->assertEquals('MULTIPOINT Z((1 1 1),(2 1 3),(2 2 2))', $multipoint->toWKT());
     }
 
-    public function testJsonSerialize()
+    public function test_json_serialize()
     {
         $collection = [new Point(1, 1), new Point(1, 2), new Point(2, 2)];
 
@@ -76,7 +76,7 @@ class MultiPointTest extends BaseTestCase
         $this->assertSame('{"type":"MultiPoint","coordinates":[[1,1],[2,1],[2,2]]}', json_encode($multipoint));
     }
 
-    public function testJsonSerialize3d()
+    public function test_json_serialize3d()
     {
         $collection = [new Point(1, 1, 1), new Point(1, 2, 3), new Point(2, 2, 2)];
 

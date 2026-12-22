@@ -13,7 +13,7 @@ class MultiPolygon extends Geometry implements Countable
     protected $polygons;
 
     /**
-     * @param Polygon[] $polygons
+     * @param  Polygon[]  $polygons
      */
     public function __construct(array $polygons)
     {
@@ -29,21 +29,27 @@ class MultiPolygon extends Geometry implements Countable
 
     public function is3d()
     {
-        if (count($this->polygons) === 0) return false;
+        if (count($this->polygons) === 0) {
+            return false;
+        }
+
         return $this->polygons[0]->is3d();
     }
 
     public function toWKT()
     {
         $wktType = 'MULTIPOLYGON';
-        if ($this->is3d()) $wktType .= ' Z';
-        return sprintf('%s(%s)', $wktType, (string)$this);
+        if ($this->is3d()) {
+            $wktType .= ' Z';
+        }
+
+        return sprintf('%s(%s)', $wktType, (string) $this);
     }
 
     public function __toString()
     {
         return implode(',', array_map(function (Polygon $polygon) {
-            return sprintf('(%s)', (string)$polygon);
+            return sprintf('(%s)', (string) $polygon);
         }, $this->polygons));
     }
 
@@ -62,10 +68,11 @@ class MultiPolygon extends Geometry implements Countable
      * Count elements of an object
      *
      * @link http://php.net/manual/en/countable.count.php
+     *
      * @return int The custom count as an integer.
-     *       </p>
-     *       <p>
-     *       The return value is cast to an integer.
+     *             </p>
+     *             <p>
+     *             The return value is cast to an integer.
      */
     public function count(): int
     {
@@ -95,7 +102,6 @@ class MultiPolygon extends Geometry implements Countable
      * "((-1 -1,-1 -2,-2 -2,-2 -1,-1 -1))",
      * "((-1 -1,-1 -2,-2 -2,-2 -1,-1 -1))"
      *
-     * @param array $parts
      * @return array
      */
     protected static function assembleParts(array $parts)
@@ -105,9 +111,9 @@ class MultiPolygon extends Geometry implements Countable
 
         for ($i = 0; $i < $count; $i++) {
             if ($i % 2 !== 0) {
-                list($end, $start) = explode(',', $parts[$i]);
+                [$end, $start] = explode(',', $parts[$i]);
                 $polygons[$i - 1] .= $end;
-                $polygons[++$i] = $start . $parts[$i];
+                $polygons[++$i] = $start.$parts[$i];
             } else {
                 $polygons[] = $parts[$i];
             }
@@ -118,8 +124,6 @@ class MultiPolygon extends Geometry implements Countable
 
     /**
      * Convert to GeoJson MultiPolygon that is jsonable to GeoJSON
-     *
-     * @return \GeoJson\Geometry\MultiPolygon
      */
     public function jsonSerialize(): \GeoJson\Geometry\MultiPolygon
     {

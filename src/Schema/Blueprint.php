@@ -1,184 +1,93 @@
-<?php namespace MStaack\LaravelPostgis\Schema;
+<?php
 
-class Blueprint extends \Enes\LaravelPostgres\Schema\Blueprint
+namespace MStaack\LaravelPostgis\Schema;
+
+use Enes\LaravelPostgres\Schema\Blueprint as PostgresBlueprint;
+use Illuminate\Database\Schema\ColumnDefinition;
+use Illuminate\Support\Fluent;
+use MStaack\LaravelPostgis\Exceptions\UnsupportedGeomtypeException;
+
+class Blueprint extends PostgresBlueprint
 {
-    /**
-     * Add a point column on the table
-     *
-     * @param      $column
-     * @return \Illuminate\Support\Fluent
-     */
-    public function point($column, $geomtype = 'GEOGRAPHY', $srid = '4326')
+    public function point(string $column, string $geomtype = 'GEOGRAPHY', int|string $srid = 4326): ColumnDefinition
     {
-        return $this->addColumn('point', $column, compact('geomtype', 'srid'));
+        return $this->spatialColumn('point', $column, $geomtype, $srid);
+    }
+
+    public function pointz(string $column, string $geomtype = 'GEOGRAPHY', int|string $srid = 4326): ColumnDefinition
+    {
+        return $this->spatialColumn('pointz', $column, $geomtype, $srid);
+    }
+
+    public function multipoint(string $column, string $geomtype = 'GEOGRAPHY', int|string $srid = 4326): ColumnDefinition
+    {
+        return $this->spatialColumn('multipoint', $column, $geomtype, $srid);
+    }
+
+    public function polygon(string $column, string $geomtype = 'GEOGRAPHY', int|string $srid = 4326): ColumnDefinition
+    {
+        return $this->spatialColumn('polygon', $column, $geomtype, $srid);
+    }
+
+    public function multipolygon(string $column, string $geomtype = 'GEOGRAPHY', int|string $srid = 4326): ColumnDefinition
+    {
+        return $this->spatialColumn('multipolygon', $column, $geomtype, $srid);
+    }
+
+    public function multipolygonz(string $column, string $geomtype = 'GEOGRAPHY', int|string $srid = 4326): ColumnDefinition
+    {
+        return $this->spatialColumn('multipolygonz', $column, $geomtype, $srid);
+    }
+
+    public function linestring(string $column, string $geomtype = 'GEOGRAPHY', int|string $srid = 4326): ColumnDefinition
+    {
+        return $this->spatialColumn('linestring', $column, $geomtype, $srid);
+    }
+
+    public function linestringz(string $column, string $geomtype = 'GEOGRAPHY', int|string $srid = 4326): ColumnDefinition
+    {
+        return $this->spatialColumn('linestringz', $column, $geomtype, $srid);
+    }
+
+    public function multilinestring(string $column, string $geomtype = 'GEOGRAPHY', int|string $srid = 4326): ColumnDefinition
+    {
+        return $this->spatialColumn('multilinestring', $column, $geomtype, $srid);
     }
 
     /**
-     * Add a point column on the table
-     *
-     * @param      $column
-     * @return \Illuminate\Support\Fluent
+     * Always a geometry column: the default for GeometryCollection values in PostgisTrait.
      */
-    public function pointz($column, $geomtype = 'GEOGRAPHY', $srid = '4326')
+    public function geometrycollection(string $column, int|string $srid = 4326): ColumnDefinition
     {
-        return $this->addColumn('pointz', $column, compact('geomtype', 'srid'));
+        return $this->spatialColumn('geometrycollection', $column, 'GEOMETRY', $srid);
     }
 
-    /**
-     * Add a multipoint column on the table
-     *
-     * @param      $column
-     * @return \Illuminate\Support\Fluent
-     */
-    public function multipoint($column, $geomtype = 'GEOGRAPHY', $srid = '4326')
-    {
-        return $this->addColumn('multipoint', $column, compact('geomtype', 'srid'));
-    }
-
-    /**
-     * Add a polygon column on the table
-     *
-     * @param      $column
-     * @return \Illuminate\Support\Fluent
-     */
-    public function polygon($column, $geomtype = 'GEOGRAPHY', $srid = '4326')
-    {
-        return $this->addColumn('polygon', $column, compact('geomtype', 'srid'));
-    }
-
-    /**
-     * Add a multipolygon column on the table
-     *
-     * @param      $column
-     * @return \Illuminate\Support\Fluent
-     */
-    public function multipolygon($column, $geomtype = 'GEOGRAPHY', $srid = '4326')
-    {
-        return $this->addColumn('multipolygon', $column, compact('geomtype', 'srid'));
-    }
-
-    /**
-     * Add a multipolygonz column on the table
-     *
-     * @param $column
-     * @return \Illuminate\Support\Fluent
-     */
-    public function multipolygonz($column, $geomtype = 'GEOGRAPHY', $srid = '4326')
-    {
-        return $this->addColumn('multipolygonz', $column, compact('geomtype', 'srid'));
-    }
-
-    /**
-     * Add a linestring column on the table
-     *
-     * @param      $column
-     * @return \Illuminate\Support\Fluent
-     */
-    public function linestring($column, $geomtype = 'GEOGRAPHY', $srid = '4326')
-    {
-        return $this->addColumn('linestring', $column, compact('geomtype', 'srid'));
-    }
-
-    /**
-     * Add a linestringz column on the table
-     *
-     * @param      $column
-     * @return \Illuminate\Support\Fluent
-     */
-    public function linestringz($column, $geomtype = 'GEOGRAPHY', $srid = '4326')
-    {
-        return $this->addColumn('linestringz', $column, compact('geomtype', 'srid'));
-    }
-
-    /**
-     * Add a multilinestring column on the table
-     *
-     * @param      $column
-     * @return \Illuminate\Support\Fluent
-     */
-    public function multilinestring($column, $geomtype = 'GEOGRAPHY', $srid = '4326')
-    {
-        return $this->addColumn('multilinestring', $column, compact('geomtype', 'srid'));
-    }
-
-    /**
-     * Add a geography column on the table
-     *
-     * @param   string  $column
-     * @return \Illuminate\Support\Fluent
-     */
-    public function geography($column, $geomtype = 'GEOGRAPHY', $srid = '4326')
-    {
-        return $this->addColumn('geography', $column, compact('geomtype', 'srid'));
-    }
-
-    /**
-     * Add a geometry column on the table
-     *
-     * @param   string  $column
-     * @return \Illuminate\Support\Fluent
-     */
-    public function geometry($column, $geomtype = 'GEOGRAPHY', $srid = '4326')
-    {
-        return $this->addColumn('geometry', $column, compact('geomtype', 'srid'));
-    }
-
-    /**
-     * Add a geometrycollection column on the table
-     *
-     * @param      $column
-     * @param null $srid
-     * @param int $dimensions
-     * @param bool $typmod
-     * @return \Illuminate\Support\Fluent
-     */
-    public function geometrycollection($column, $srid = null, $dimensions = 2, $typmod = true)
-    {
-        return $this->addCommand('geometrycollection', compact('column', 'srid', 'dimensions', 'typmod'));
-    }
-
-    /**
-     * Enable postgis on this database.
-     * Will create the extension in the database.
-     *
-     * @return \Illuminate\Support\Fluent
-     */
-    public function enablePostgis()
+    public function enablePostgis(): Fluent
     {
         return $this->addCommand('enablePostgis');
     }
 
-    /**
-     * Enable postgis on this database.
-     * Will create the extension in the database if it doesn't already exist.
-     *
-     * @return \Illuminate\Support\Fluent
-     */
-    public function enablePostgisIfNotExists()
+    public function enablePostgisIfNotExists(): Fluent
     {
         return $this->addCommand('enablePostgisIfNotExists');
     }
 
-    /**
-     * Disable postgis on this database.
-     * WIll drop the extension in the database.
-     *
-     * @return \Illuminate\Support\Fluent
-     */
-    public function disablePostgis()
+    public function disablePostgis(): Fluent
     {
         return $this->addCommand('disablePostgis');
     }
 
-    /**
-     * Disable postgis on this database.
-     * WIll drop the extension in the database if it exists.
-     *
-     * @return \Illuminate\Support\Fluent
-     */
-    public function disablePostgisIfExists()
+    public function disablePostgisIfExists(): Fluent
     {
         return $this->addCommand('disablePostgisIfExists');
     }
 
+    private function spatialColumn(string $subtype, string $column, string $geomtype, int|string $srid): ColumnDefinition
+    {
+        return match (strtoupper($geomtype)) {
+            'GEOGRAPHY' => $this->geography($column, $subtype, (int) $srid),
+            'GEOMETRY' => $this->geometry($column, $subtype, (int) $srid),
+            default => throw new UnsupportedGeomtypeException("Unsupported geometry type [{$geomtype}]: use GEOGRAPHY or GEOMETRY."),
+        };
+    }
 }

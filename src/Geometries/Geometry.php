@@ -5,7 +5,7 @@ namespace MStaack\LaravelPostgis\Geometries;
 use GeoIO\WKB\Parser\Parser;
 use MStaack\LaravelPostgis\Exceptions\UnknownWKTTypeException;
 
-abstract class Geometry implements GeometryInterface, \JsonSerializable
+abstract class Geometry implements \JsonSerializable, GeometryInterface
 {
     protected static $wkb_types = [
         1 => Point::class,
@@ -14,7 +14,7 @@ abstract class Geometry implements GeometryInterface, \JsonSerializable
         4 => MultiPoint::class,
         5 => MultiLineString::class,
         6 => MultiPolygon::class,
-        7 => GeometryCollection::class
+        7 => GeometryCollection::class,
     ];
 
     public static function getWKTArgument($value)
@@ -58,13 +58,13 @@ abstract class Geometry implements GeometryInterface, \JsonSerializable
             case 'GEOMETRYCOLLECTION':
                 return GeometryCollection::class;
             default:
-                throw new UnknownWKTTypeException('Type was ' . $type);
+                throw new UnknownWKTTypeException('Type was '.$type);
         }
     }
 
     public static function fromWKB($wkb)
     {
-        $parser = new Parser(new Factory());
+        $parser = new Parser(new Factory);
 
         return $parser->parse($wkb);
     }

@@ -3,11 +3,11 @@
 namespace MStaack\LaravelPostgis\Tests\Geometries;
 
 use MStaack\LaravelPostgis\Geometries\Point;
-use MStaack\LaravelPostgis\Tests\BaseTestCase;
+use MStaack\LaravelPostgis\Tests\TestCase;
 
-class PointTest extends BaseTestCase
+class PointTest extends TestCase
 {
-    public function testFromWKT()
+    public function test_from_wkt()
     {
         $point = Point::fromWKT('POINT(1 2)');
 
@@ -16,7 +16,7 @@ class PointTest extends BaseTestCase
         $this->assertEquals(1, $point->getLng());
     }
 
-    public function testFromWKT3d()
+    public function test_from_wk_t3d()
     {
         $point = Point::fromWKT('POINT(1 2 3)');
 
@@ -26,21 +26,21 @@ class PointTest extends BaseTestCase
         $this->assertEquals(3, $point->getAlt());
     }
 
-    public function testToWKT()
+    public function test_to_wkt()
     {
         $point = new Point(1, 2);
 
         $this->assertEquals('POINT(2 1)', $point->toWKT());
     }
 
-    public function testToWKT3d()
+    public function test_to_wk_t3d()
     {
         $point = new Point(1, 2, 3);
 
         $this->assertEquals('POINT Z(2 1 3)', $point->toWKT());
     }
 
-    public function testGettersAndSetters()
+    public function test_getters_and_setters()
     {
         $point = new Point(1, 2);
         $this->assertSame(1.0, $point->getLat());
@@ -53,7 +53,7 @@ class PointTest extends BaseTestCase
         $this->assertSame(4.0, $point->getLng());
     }
 
-    public function testGettersAndSetters3d()
+    public function test_getters_and_setters3d()
     {
         $point = new Point(1, 2, 3);
         $this->assertSame(1.0, $point->getLat());
@@ -69,7 +69,7 @@ class PointTest extends BaseTestCase
         $this->assertSame(5.0, $point->getAlt());
     }
 
-    public function testPair()
+    public function test_pair()
     {
         $point = Point::fromPair('1.5 2');
 
@@ -79,7 +79,7 @@ class PointTest extends BaseTestCase
         $this->assertSame('1.5 2', $point->toPair());
     }
 
-    public function testPair3d()
+    public function test_pair3d()
     {
         $point = Point::fromPair('1.5 2 2.5');
 
@@ -90,17 +90,17 @@ class PointTest extends BaseTestCase
         $this->assertSame('1.5 2 2.5', $point->toPair());
     }
 
-    public function testToString()
+    public function test_to_string()
     {
         $point = Point::fromString('1.3 2');
 
         $this->assertSame(1.3, $point->getLng());
         $this->assertSame(2.0, $point->getLat());
 
-        $this->assertEquals('1.3 2', (string)$point);
+        $this->assertEquals('1.3 2', (string) $point);
     }
 
-    public function testToString3d()
+    public function test_to_string3d()
     {
         $point = Point::fromString('1.3 2 2.3');
 
@@ -108,10 +108,10 @@ class PointTest extends BaseTestCase
         $this->assertSame(2.0, $point->getLat());
         $this->assertSame(2.3, $point->getAlt());
 
-        $this->assertEquals('1.3 2 2.3', (string)$point);
+        $this->assertEquals('1.3 2 2.3', (string) $point);
     }
 
-    public function testJsonSerialize()
+    public function test_json_serialize()
     {
         $point = new Point(1.2, 3.4);
 
@@ -119,7 +119,7 @@ class PointTest extends BaseTestCase
         $this->assertSame('{"type":"Point","coordinates":[3.4,1.2]}', json_encode($point));
     }
 
-    public function testJsonSerialize3d()
+    public function test_json_serialize3d()
     {
         $point = new Point(1.2, 3.4, 5.6);
 
@@ -127,17 +127,17 @@ class PointTest extends BaseTestCase
         $this->assertSame('{"type":"Point","coordinates":[3.4,1.2,5.6]}', json_encode($point));
     }
 
-    public function testPointPrecisionDefault()
+    public function test_point_precision_default()
     {
-        $point = new Point(-37.8745505,144.9102885,12.38);
+        $point = new Point(-37.8745505, 144.9102885, 12.38);
 
         $this->assertSame('144.910289 -37.87455 12.38', $point->toPair());
 
     }
 
-    public function testPointPrecision10()
+    public function test_point_precision10()
     {
-        $point = new Point(-37.87455051578,144.91028850798,7.38257341563);
+        $point = new Point(-37.87455051578, 144.91028850798, 7.38257341563);
         $point->setPrecision(10);
 
         $this->assertSame('144.910288508 -37.8745505158 7.3825734156', $point->toPair());
