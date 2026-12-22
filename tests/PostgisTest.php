@@ -165,6 +165,8 @@ it('ships a working migration', function () {
     $installed = fn () => DB::table('pg_extension')->where('extname', 'postgis')->exists();
 
     Schema::dropAllTables();
+    // The postgis Docker image installs these, and they depend on postgis.
+    DB::statement('drop extension if exists postgis_tiger_geocoder, postgis_topology');
     $migration->down();
     expect($installed())->toBeFalse();
 
